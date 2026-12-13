@@ -1,17 +1,11 @@
+
 import streamlit as st
 
-st.title("My Website")
+st.title("Send Me a Message")
 
-tab1, tab2, tab3 = st.tabs(["Home", "About", "Contact"])
+message = st.text_area("Write your message")
 
-with tab1:
-    st.header("Home Page")
-    st.write("Welcome to my website!")
-
-with tab2:
-    st.header("About Me")
-    st.write("My name is Irmuun.")
-
-with tab3:
-    st.header("Contact")
-    st.write("Contact me here.")
+if st.button("Send"):
+    if message:
+        print("NEW MESSAGE:", message)
+        st.success("Message sent!")
