@@ -68,17 +68,17 @@ body{background:radial-gradient(ellipse at 50% 10%,#1a2240 0,#090b12 65%) fixed}
 (()=>{'use strict';
 const $=i=>document.getElementById(i),app=$('app'),R=(a,b)=>Math.random()*(b-a)+a,H=Math.hypot;
 const E={ // skill, mana, dmg, color, type, cooldown
-Fire:['Fireball',25,38,'#ff8a24','ball',2.5],Ice:['Frost Nova',30,30,'#79dfff','nova',4],
-Water:['Tsunami',35,38,'#329dff','fan',3.5],Wind:['Cyclone',35,30,'#a9f3e5','fan',3],
+Fire:['Fireball',25,38,'#ff8a24','ball',2.5],Ice:['Glacial Nova',30,55,'#79dfff','ice',3.5],
+Water:['Tsunami',35,38,'#329dff','fan',3.5],Wind:['Cyclone',35,36,'#a9f3e5','fan',3],
 Earth:['Quake',40,40,'#b58a51','nova',4],Shadow:['Shadow Step',40,48,'#a77cff','blink',3.5],
-Lightning:['Thunderstorm',45,36,'#ffe56b','chain',4],Nature:['Nature Bind',35,26,'#69d477','zone',4],
-Poison:['Toxic Cloud',35,16,'#a9dc54','zone',4],Blood:['Blood Nova',35,34,'#ff536f','heal',3.5],
-Smoke:['Smoke Veil',30,26,'#b5bdc9','nova',3.5],Void:['Black Hole',100,22,'#a48aff','zone',8],
+Lightning:['Thunderstorm',45,36,'#ffe56b','chain',4],Nature:['Nature Bind',35,34,'#69d477','zone',4],
+Poison:['Toxic Cloud',35,26,'#a9dc54','zone',4],Blood:['Blood Nova',35,34,'#ff536f','heal',3.5],
+Smoke:['Smoke Veil',30,34,'#b5bdc9','nova',3.5],Void:['Black Hole',100,22,'#a48aff','zone',8],
 Meteor:['Meteor Rain',50,60,'#ff7540','meteor',6],Light:['Light Cannon',35,55,'#fff1a0','beam',3],
 Crystal:['Crystal Burst',40,34,'#8beaff','fan',3.5],Metal:['Steel Storm',40,30,'#bac5d4','fan',3.5],
 Magma:['Volcano',50,60,'#ff532b','meteor',6],Time:['Time Stop',40,40,'#e8b7ff','freeze',7],
-Sand:['Sandstorm',35,20,'#e0c079','zone',4],Plasma:['Plasma Beam',45,60,'#ff6bd6','beam',3],Spirit:['Soul Burst',40,34,'#9fffe0','heal',3.5],
-Gravity:['Gravity Well',80,26,'#7a8cff','zone',7],Aurora:['Aurora Blast',45,34,'#6dffb0','fan',3.5],Cosmic:['Supernova',90,90,'#ff9bf5','nova',7]};
+Sand:['Sandstorm',35,30,'#e0c079','zone',4],Plasma:['Plasma Beam',45,60,'#ff6bd6','beam',3],Spirit:['Soul Burst',40,34,'#9fffe0','heal',3.5],
+Gravity:['Gravity Well',80,36,'#7a8cff','zone',7],Aurora:['Aurora Blast',45,34,'#6dffb0','fan',3.5],Cosmic:['Supernova',90,90,'#ff9bf5','nova',7]};
 const CH={Rare:[100,'coins',['Wind','Earth','Shadow','Lightning','Sand']],Epic:[250,'coins',['Nature','Smoke','Blood','Spirit']],
 Legendary:[5,'gems',['Poison','Meteor','Light','Metal','Plasma','Aurora']],Mythical:[10,'gems',['Time','Void','Crystal','Magma','Gravity','Cosmic']]};
 const COS={Accessories:[['Blue Flame Crown',100],['Dark Wings',150],['Energy Halo',200]],'Weapon Skin':[['Flame Sword',120],['Ice Blade',150],['Void Katana',250]],
@@ -157,7 +157,7 @@ function add(k){const t=T[k],w=G.w;let x,y;do{const a=R(0,6.283);x=Math.max(30,M
 const near=(c,rg,ex=[])=>G.en.filter(e=>!ex.includes(e)&&e.s0<=0).sort((a,b)=>H(a.x-c.x,a.y-c.y)-H(b.x-c.x,b.y-c.y)).find(e=>H(e.x-c.x,e.y-c.y)<rg);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=R(0,6.283),v=R(50,260);G.pt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:R(.25,.7),m:.7,c,r:R(1.5,4)})}}
 const txt=(x,y,s,c,z)=>G.tx.push({x,y,s,c,z,l:.8});
-function hit(e,d,col){if(e.s0>0||e.dead)return;const c=Math.random()<(G.u?G.u.crit:.15);d=Math.round(d*(c?2:1));e.hp-=d;e.fl=.1;txt(e.x,e.y-e.r,d+(c?'!':''),c?'#ffe56b':'#fff',c?18:12);burst(e.x,e.y,col,c?10:4);sfx(c?520:260,.06,'triangle',.03);if(c)G.stop=.04;if(e.hp<=0)kill(e,col)}
+function hit(e,d,col){if(e.s0>0||e.dead)return;const c=Math.random()<(G.u?G.u.crit:.15);if(e.fz>0)d*=1.5;if(G.combo>=10)d*=1.25;d=Math.round(d*(c?2:1));e.hp-=d;e.fl=.1;txt(e.x,e.y-e.r,d+(c?'!':''),c?'#ffe56b':'#fff',c?18:12);burst(e.x,e.y,col,c?10:4);sfx(c?520:260,.06,'triangle',.03);if(c)G.stop=.04;if(e.hp<=0)kill(e,col)}
 function kill(e,col){e.dead=1;G.en=G.en.filter(x=>x!==e);G.kills++;G.combo++;G.ct=2.5;perkKill(e,col);G.score+=Math.round(e.max*(1+G.combo*.1));burst(e.x,e.y,col,28);
  const big=has('Explosion')||has('Lightning Burst');G.rg.push({x:e.x,y:e.y,r:0,max:big?130:e.k==='boss'?220:55,col,t:.45});
  G.shake=Math.max(G.shake,e.k==='boss'?20:4);G.stop=e.k==='boss'?.15:.03;sfx(150,.2,'sawtooth',.05,-90);
@@ -177,11 +177,12 @@ function ring(x,y,r,D,col,fx,o=G.isq|0){G.rg.push({x,y,r:0,max:r,col,t:.45});for
 function beam(x1,y1,x2,y2,col,w,D,zig){G.bm.push({x1,y1,x2,y2,col,w,t:.25,zig});if(!D)return;const l=(x2-x1)**2+(y2-y1)**2,d=e=>{const u=Math.max(0,Math.min(1,((e.x-x1)*(x2-x1)+(e.y-y1)*(y2-y1))/l));return H(e.x-x1-u*(x2-x1),e.y-y1-u*(y2-y1))};
  for(const e of [...G.en])if(d(e)<w+e.r)hit(e,D,col);if(G.mode==='duel'){const t=tgt(G.isq|0);if(d(t.p)<w+t.p.r)dmgP(t,D,t.p.x,t.p.y,99)}}
 function m1(){const e=E[S.el],u=G.u,d=Math.round((14+S.dl*5)*u.dmg);G.m1=.22;for(let i=0;i<=u.ms;i++)proj(G.aim+(i-u.ms/2)*.16,d,6,e[3],{spd:720,pierce:u.pr});if(u.om)for(let i=0;i<4;i++)proj(G.aim+Math.PI/4+i*Math.PI/2,d*.6|0,5,e[3],{spd:560});sfx(500,.07,'square',.015,-200)}
-function cast(){if(S.page!=='battle'||G.over||G.dn||G.pick)return;const[nm,cost,dm,col,ty,cd0]=E[S.el],p=G.p,a=G.aim,u=G.u,cd=cd0*u.cdr,D=Math.round((dm+S.dl*8)*u.dmg*u.sd);
+function cast(){if(S.page!=='battle'||G.over||G.dn||G.pick)return;const[nm,cost,dm,col,ty,cd0]=E[S.el],p=G.p,a=G.aim,u=G.u,cd=cd0*u.cdr,D=Math.round((dm+S.dl*8)*u.dmg*u.sd*(1+G.lv*.03));
  if(G.cd>0)return toast('Cooldown '+G.cd.toFixed(1)+'s');if(G.mp<cost)return toast('Not enough mana');
  G.mp-=cost;G.cd=cd;G.shake=Math.max(G.shake,8);toast(nm+'!');sfx(180,.3,'sawtooth',.05,300);
  if(ty==='ball')proj(a,D,13,col,{aoe:110,burn:1,spd:520});
  else if(ty==='fan')for(let i=-2;i<=2;i++)proj(a+i*.2,D,9,col,{pierce:3,spd:620});
+ else if(ty==='ice'){for(const e of G.en)if(H(e.x-p.x,e.y-p.y)<230+e.r)e.fz=2.2;ring(p.x,p.y,230,D,col,'slow');for(let i=0;i<12;i++)proj(i*.5236,Math.round(D*.6),8,col,{pierce:2,spd:540});G.rg.push({x:p.x,y:p.y,r:0,max:300,col:'#fff',t:.5})}
  else if(ty==='nova'||ty==='heal')ring(p.x,p.y,175,D,col,ty==='heal'?'heal':'slow');
  else if(ty==='chain'){let c={x:p.x,y:p.y},ex=[];for(let i=0;i<7;i++){const t=near(c,420,ex);if(!t)break;ex.push(t);beam(c.x,c.y,t.x,t.y,col,3,0,1);hit(t,D,col);c=t}if(G.mode==='duel'){const t=tgt(G.isq|0);beam(p.x,p.y,t.p.x,t.p.y,col,3,0,1);dmgP(t,D,t.p.x,t.p.y,99)}}
  else if(ty==='beam')beam(p.x,p.y,p.x+Math.cos(a)*1000,p.y+Math.sin(a)*1000,col,22,D);
@@ -255,7 +256,7 @@ function update(dt){const p=G.p,k=S.keys,el=E[S.el],solo=G.mode==='solo';
   if(e.bn>0){e.bn-=dt;e.tk=(e.tk||0)+dt;if(e.tk>.4){e.tk=0;hit(e,5,'#ff8a24')}}
   const q2=G.q,tp=(!solo&&q2&&!q2.dn&&(G.dn||H(q2.p.x-e.x,q2.p.y-e.y)<H(p.x-e.x,p.y-e.y)))?q2.p:p,dx=tp.x-e.x,dy=tp.y-e.y,d=H(dx,dy)||1,sp=e.sp*(e.slow>0?.4:1)*(1-G.u.dil);e.slow-=dt;
   if(e.k==='shooter'&&d<260){e.x-=dx/d*sp*.6*dt;e.y-=dy/d*sp*.6*dt}else{e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt}
-  e.sh-=dt;if(e.sh<=0){if(e.k==='shooter'){e.sh=2;eb(e,Math.atan2(dy,dx))}else if(e.k==='boss'){e.sh=2.4;const o=R(0,6);for(let i=0;i<14;i++)eb(e,o+i*.449)}else e.sh=9e9}
+  e.sh-=dt;if(e.sh<=0){if(e.k==='shooter'){e.sh=2;eb(e,Math.atan2(dy,dx))}else if(e.k==='boss'){const en=e.hp<e.max/2,nb=en?22:14;e.sh=en?1.3:2.4;const o=R(0,6);for(let i=0;i<nb;i++)eb(e,o+i*6.283/nb);if(en&&!e.en){e.en=1;e.sp*=1.4;G.ban='BOSS ENRAGED';G.bt=1.5;G.shake=20}}else e.sh=9e9}
   if(d<tp.r+e.r){if(tp===p)hurtP(e.dm);else as2(()=>hurtP(e.dm))}}
  for(const s of [...G.sh]){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;G.pt.push({x:s.x,y:s.y,vx:R(-20,20),vy:R(-20,20),l:.3,m:.3,c:has('Blue Energy')?'#45b7ff':has('Dark Energy')?'#a77cff':s.col,r:s.r*.5});
   let gone=s.l<=0||s.x<0||s.x>900||s.y<0||s.y>520;
