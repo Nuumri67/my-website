@@ -49,10 +49,12 @@ body{background:radial-gradient(ellipse at 50% 10%,#1a2240 0,#090b12 65%) fixed}
 .card:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 26px #0008}
 .card b{display:block;font-size:15px;letter-spacing:2px;margin-bottom:6px}.card small{color:#8d99b0;font-size:11px;line-height:1.5}
 .card.wide{grid-column:1/-1}
+.code{text-align:center;font:700 34px Consolas;letter-spacing:10px;color:#ffe56b;margin:8px 0 14px;text-shadow:0 0 14px #ffb84a88;user-select:all}
+.inp{width:100%;padding:12px;background:#0d1320;border:1px solid #58647a;color:#fff;font:16px Consolas;text-align:center;letter-spacing:6px;text-transform:uppercase;border-radius:3px}
 @media(max-width:600px){.cards{grid-template-columns:1fr}}
 @media(max-width:600px){.pad{display:grid}.hint{display:none}.brand{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.brand{animation:none}}
-</style></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script></head><body>
 <div id="shell"><div class="brand">ELEMENTAL BATTLE</div><div class="tag">CONTROL THE ELEMENTS</div><main id="app"></main></div>
 <div id="toast" class="toast"></div>
 <script>
@@ -78,7 +80,7 @@ const COS={Accessories:[['Blue Flame Crown',100],['Dark Wings',150],['Energy Hal
 const AU={'Fire Aura':'#ff8a24','Water Aura':'#329dff','Shadow Aura':'#a77cff'};
 const T={grunt:{r:14,hp:1,sp:1,dm:1,c:'#ff694f'},fast:{r:10,hp:.5,sp:2.1,dm:.7,c:'#ffd24f'},tank:{r:22,hp:3.2,sp:.55,dm:1.6,c:'#ff4fa0'},
 shooter:{r:13,hp:.8,sp:.8,dm:1,c:'#4fffc0'},boss:{r:30,hp:14,sp:.6,dm:2.5,c:'#cc75ff'}};
-const S={page:'menu',coins:0,gems:0,un:['Fire','Ice','Water'],el:'Fire',inv:[],dl:0,ml:0,cat:'Accessories',best:0,el2:'Fire',mm:0,keys:{}};
+const S={page:'menu',coins:0,gems:0,un:['Fire','Ice','Water'],el:'Fire',inv:[],dl:0,ml:0,cat:'Accessories',best:0,el2:'Fire',mm:0,keys:{}},NET={on:0,role:'',rk:{},rm:null,rh:0};
 try{Object.assign(S,JSON.parse(localStorage.eb||'{}'))}catch(e){}
 const save=()=>{try{localStorage.eb=JSON.stringify({coins:S.coins,gems:S.gems,un:S.un,el:S.el,inv:S.inv,dl:S.dl,ml:S.ml,best:S.best})}catch(e){}};
 const has=n=>S.inv.includes(n),PL=()=>['Void','Gravity'].includes(S.el);let G=null,ctx=null,T0=0,AC;
@@ -88,15 +90,39 @@ const b=(l,a,c='',n='')=>`<button class="btn ${c}" data-a="${a}" data-n="${n}">$
 const P=(h,body)=>app.innerHTML=`<section class="panel"><div class="h">${h}</div>${body}</section>`;
 function page(p){S.page=p;({
 menu:()=>{const cd=(t,s,a,c,w)=>`<button class="card ${w||''}" style="--c:${c}" data-a="${a}"><b>${t}</b><small>${s}</small></button>`;
-app.innerHTML=`<section class="menu"><div class="chips"><span class="chip gt">◈ ${S.coins}</span><span class="chip mt">◆ ${S.gems}</span><span class="chip">Best ${S.best}</span></div><div class="orbs">${Object.keys(E).map(k=>`<i style="--c:${E[k][3]};opacity:${S.un.includes(k)?1:.22}" title="${k}"></i>`).join('')}</div><p class="sub">${S.un.length} of ${Object.keys(E).length} elements unlocked</p><div class="cards">${cd('SURVIVE','Solo waves, bosses and endless mode','diff','#55bf7b','wide')}${cd('CO-OP','Two players, one keyboard','coop','#4a9ce0')}${cd('DUEL','1v1, last mage standing','duel','#ff5c67')}${cd('STORE','Chests, upgrades, cosmetics','store','#d7a64b')}${cd('ELEMENTS','Pick your power','pick','#9a78dc')}</div></section>`},
+app.innerHTML=`<section class="menu"><div class="chips"><span class="chip gt">◈ ${S.coins}</span><span class="chip mt">◆ ${S.gems}</span><span class="chip">Best ${S.best}</span></div><div class="orbs">${Object.keys(E).map(k=>`<i style="--c:${E[k][3]};opacity:${S.un.includes(k)?1:.22}" title="${k}"></i>`).join('')}</div><p class="sub">${S.un.length} of ${Object.keys(E).length} elements unlocked</p><div class="cards">${cd('SURVIVE','Solo waves, bosses and endless mode','diff','#55bf7b','wide')}${cd('1V1 ONLINE','Find an opponent over the internet, or play a friend with a room code','online','#55d6ff','wide')}${cd('LOCAL CO-OP','Two players, one keyboard','coop','#4a9ce0')}${cd('LOCAL DUEL','1v1, last mage standing','duel','#ff5c67')}${cd('STORE','Chests, upgrades, cosmetics','store','#d7a64b')}${cd('ELEMENTS','Pick your power','pick','#9a78dc')}</div></section>`},
 diff:()=>P('SELECT DIFFICULTY',b('EASY · 20 WAVES','Easy','green')+b('NORMAL · 30 WAVES','Normal','gold')+b('HARD · 50 WAVES','Hard','red')+b('ENDLESS','Endless','purple')+b('BACK','menu')),
-store,pick,battle:renderBattle,
-result:()=>P(G.mode==='duel'?G.winner+' WINS':G.won?'VICTORY':'GAME OVER',`<p class="sub">Score ${G.score} · Best ${S.best}<br>Wave ${G.w} · Kills ${G.kills}</p>${b('PLAY AGAIN','diff','green')}${b('MAIN MENU','menu')}`)}[p])()}
+store,pick,online,battle:renderBattle,
+result:()=>P(G.mode==='duel'?G.winner+' WINS':G.won?'VICTORY':'GAME OVER',`<p class="sub">Score ${G.score} · Best ${S.best}<br>Wave ${G.w} · Kills ${G.kills}</p>${NET.on?(NET.role==='h'?b('REMATCH','rematch','green'):'<p class="sub">Waiting for the host…</p>'):b('PLAY AGAIN','diff','green')}${b('MAIN MENU','menu')}`)}[p])()}
 function store(){const cats=[...Object.keys(COS),'Chests','Upgrades'];let c='';
  if(COS[S.cat])c=COS[S.cat].map(([n,p])=>`<div class="item"><div class="d"><b>${n}</b><small>${p} ECoins</small></div><button class="btn sm" data-a="buy" data-n="${n}|${p}">${has(n)?'OWNED':'BUY'}</button></div>`).join('');
  else if(S.cat==='Chests')c=Object.entries(CH).map(([n,[p,w,d]])=>`<div class="item"><div class="d"><b>${n.toUpperCase()} CHEST</b><small>${p} ${w==='coins'?'ECoins':'EGems'} · ${d.join(' / ')} (${100/d.length|0}% each)</small></div><button class="btn sm" data-a="chest" data-n="${n}">OPEN</button></div>`).join('');
  else c=[['damage','Damage Boost',S.dl,100],['money','Money Booster',S.ml,150]].map(([k,n,l,p])=>`<div class="item"><div class="d"><b>${n}</b><small>Level ${l}/5</small></div><button class="btn sm" data-a="up" data-n="${k}">${l>=5?'MAX':p*(l+1)+' COINS'}</button></div>`).join('');
  P('ELEMENTAL STORE',`<div class="bal"><span class="gt">◈ ${S.coins} ECoins</span><span class="mt">◆ ${S.gems} EGems</span></div><div class="tabs">${cats.map(x=>`<button class="tab ${S.cat===x?'on':''}" data-a="cat" data-n="${x}">${x}</button>`).join('')}</div>${c}<p class="sub" style="margin-top:14px">Unlocked: ${S.un.join(' · ')}</p>${b('BACK','menu')}`)}
+function online(){P('PLAY ONLINE',(NET.role==='h'&&!NET.mm?`<p class="sub">Share this code with your friend</p><div class="code">${NET.code}</div>`:'')+`<p class="sub">${NET.mm&&!NET.on?'Searching for an opponent… keep this tab open.':NET.msg||'Host a room, or join your friend’s room.'}</p>`+(NET.role?'':b('FIND 1V1 MATCH','find','gold')+b('HOST CO-OP','host','green','coop')+b('HOST DUEL','host','red','duel')+`<hr style="border:0;border-top:1px solid #283142;margin:14px 0"><input id="jc" class="inp" maxlength="5" placeholder="ROOM CODE">`+b('JOIN','join','blue'))+b('BACK','menu'))}
+const ns=o=>{try{NET.c&&NET.c.open&&NET.c.send(typeof o==='string'?o:JSON.stringify(o))}catch(e){}};
+const SK=['w','mode','hp','mhp','mp','mmp','dn','cd','combo','ct','score','shake','ban','bt','red','aim','p','en','sh','eb','pk','zn','bm','rg','lt','tx','kills','over','won','winner'];
+function snap(){const o={t:'s',el:S.el,q:G.q};for(const k of SK)o[k]=G[k];o.L=G.L===1/0?-1:G.L;o.pt=G.pt.slice(-50);return JSON.stringify(o,(k,v)=>k==='hl'||k==='sv'?undefined:typeof v==='number'?Math.round(v*10)/10:v)}
+function netStop(){clearInterval(NET.t1);const c=NET.c,p=NET.peer;NET.c=null;NET.peer=null;try{c&&c.close();p&&p.destroy()}catch(e){}Object.assign(NET,{on:0,role:'',code:'',msg:'',rk:{},rm:null,rh:0,ended:0,mm:0,miss:null,taken:null,got:0})}
+function wire(c){c.on('data',onData);c.on('close',()=>{if(NET.c===c){if(NET.miss&&!NET.got)return NET.miss();toast('Opponent disconnected');netStop();page('menu')}})}
+function startNet(){NET.ended=0;start(NET.gm==='duel'?'Endless':'Normal',NET.gm);G.q.el=NET.cel||'Fire';ns({t:'go'})}
+function netFind(n){if(n>3){netHost('duel','Q'+(Math.random()*4|0));NET.mm=1;NET.taken=()=>{if(++NET.ft>5){netStop();NET.msg='No match found. Try again.';return online()}netFind(0)};return online()}
+ netJoin('Q'+n,()=>netFind(n+1));NET.mm=1;online()}
+function netHost(mode,cd){if(typeof Peer==='undefined')return toast('Online library failed to load');netStop();
+ const code=cd||Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');NET.role='h';NET.code=code;NET.gm=mode;NET.msg='Opening room…';online();
+ const pr=NET.peer=new Peer('ebattle-'+code);pr.on('open',()=>{NET.msg='Waiting for your friend…';online()});
+ pr.on('error',e=>{if(e.type==='unavailable-id'&&NET.taken)return NET.taken();NET.msg='Connection error: '+e.type;NET.role='';online()});
+ pr.on('connection',c=>{if(NET.c){c.close();return}NET.c=c;wire(c);c.on('open',()=>{NET.on=1})})}
+function netJoin(code,miss){if(typeof Peer==='undefined')return toast('Online library failed to load');netStop();NET.miss=miss;NET.role='c';NET.msg='Connecting…';online();
+ const pr=NET.peer=new Peer();pr.on('error',e=>{if(e.type==='peer-unavailable'&&NET.miss)return NET.miss();NET.msg=e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection error: '+e.type;NET.role='';online()});
+ pr.on('open',()=>{const c=NET.c=pr.connect('ebattle-'+code);wire(c);c.on('open',()=>{NET.on=1;NET.msg='Connected. Waiting for the host…';online();ns({t:'hi',el:S.el});
+  NET.t1=setInterval(()=>{if(S.page==='battle'&&G)ns({t:'i',k:Object.fromEntries(Object.entries(S.keys).filter(e=>e[1])),mon:G.mon,mx:G.mx,my:G.my,h:G.hold})},33)})})}
+function onData(d){let m;try{m=typeof d==='string'?JSON.parse(d):d}catch(e){return}
+ if(NET.role==='h'){if(m.t==='hi'){NET.cel=m.el;clearInterval(NET.t1);NET.t1=setInterval(()=>{if(G&&G.en)ns(snap())},33);startNet()}
+  else if(m.t==='i'){NET.rk=m.k||{};NET.rm=m.mon?{x:m.mx,y:m.my}:null;NET.rh=m.h}
+  else if(m.t==='c'&&S.page==='battle'&&G&&G.q&&!G.over)as2(cast)}
+ else if(m.t==='s'){G=Object.assign(G||{mon:0,mx:450,my:260,hold:0},m);G.hel=m.el;if(G.L<0)G.L=1/0;if(m.over&&!NET.ended){NET.ended=1;setTimeout(()=>page('result'),800)}}
+ else if(m.t==='go'){NET.got=1;NET.miss=null;NET.ended=0;G={mon:0,mx:450,my:260,hold:0};page('battle')}}
 function pick(){const m=S.mm,tb=(cur,a)=>`<div class="tabs">${S.un.map(x=>`<button class="tab ${x===cur?'on':''}" style="${x===cur?'box-shadow:0 0 12px '+E[x][3]:''}" data-a="${a}" data-n="${x}">${x}</button>`).join('')}</div>`,e=E[S.el],e2=E[S.el2];
  P(m?'PLAYER 1':'SELECT ELEMENT',tb(S.el,'el')+`<p class="sub" style="color:${e[3]}">${e[0]} · ${e[1]} mana · ${e[4]}</p>`+(m?`<div class="h">PLAYER 2</div>`+tb(S.el2,'el2')+`<p class="sub" style="color:${e2[3]}">${e2[0]} · ${e2[1]} mana</p><p class="sub">P1: WASD · J attack · Space skill · Shift dash<br>P2: Arrows · , attack · . skill · / dash</p>`+b(m==='coop'?'START CO-OP':'START DUEL','go','green'):G&&!G.over?b('BACK TO BATTLE','battle'):'')+b('BACK','menu'))}
 function renderBattle(){const e=E[S.el];P('',`<div class="hud"><span class="wl" id="wt"></span><span class="hr">${S.el.toUpperCase()}</span></div>
@@ -107,7 +133,7 @@ function renderBattle(){const e=E[S.el];P('',`<div class="hud"><span class="wl" 
 <div><button class="cb" data-a="m1">⚔</button><button class="cb sk" data-a="skill">✦ ${e[0]}</button><button class="cb" data-a="dash">DASH</button><button class="cb" data-a="pick">ELEMENT</button><button class="cb" data-a="menu">MENU</button></div></div>`);
  const c=$('arena');c.classList.add('x');app.firstChild.className='panel wide';
  const m=ev=>{const r=c.getBoundingClientRect();G.mx=(ev.clientX-r.left)*900/r.width;G.my=(ev.clientY-r.top)*520/r.height;G.mon=1};
- c.addEventListener('pointermove',m);c.addEventListener('pointerdown',ev=>{m(ev);if(ev.button===2)cast();else G.hold=1;});
+ c.addEventListener('pointermove',m);c.addEventListener('pointerdown',ev=>{m(ev);if(ev.button===2)NET.role==='c'?ns({t:'c'}):cast();else G.hold=1;});
  c.addEventListener('pointerup',()=>G.hold=0);c.addEventListener('contextmenu',ev=>ev.preventDefault());c.addEventListener('pointerleave',()=>{G.hold=0;G.mon=0})}
 
 // ---------- run state ----------
@@ -160,18 +186,18 @@ const FL=['p','hp','mhp','mp','mmp','cd','m1','aim','dn'];
 function as2(fn){const q=G.q,sv={};for(const k of FL){sv[k]=G[k];G[k]=q[k]}G.sv=sv;G.isq=1;const e=S.el;S.el=q.el;try{fn()}finally{for(const k of FL){q[k]=G[k];G[k]=sv[k]}G.isq=0;S.el=e}}
 function dash(){if(!G||G.over||G.dn||G.p.dcd>0)return;const p=G.p,l=H(p.ix||0,p.iy||0);p.dx=l?p.ix/l:Math.cos(G.aim);p.dy=l?p.iy/l:Math.sin(G.aim);p.dash=.17;p.dcd=1.1;p.hit=Math.max(p.hit,.3);sfx(700,.15,'sine',.04,-500)}
 const C1={r:['d'],l:['a'],u:['w'],d:['s'],f:['j'],h:['shift']},C1s={r:['d','arrowright'],l:['a','arrowleft'],u:['w','arrowup'],d:['s','arrowdown'],f:['j'],h:['shift']},C2={r:['arrowright'],l:['arrowleft'],u:['arrowup'],d:['arrowdown'],f:[','],h:['/']};
-function pctl(dt,c){const p=G.p,k=S.keys,K=a=>a.some(x=>k[x]);p.hit=Math.max(0,p.hit-dt);p.dcd-=dt;G.cd-=dt;G.m1-=dt;G.mp=Math.min(G.mmp,G.mp+4*dt);if(G.dn)return;
+function pctl(dt,c){const p=G.p,N=G.isq&&NET.on,k=N?NET.rk:S.keys,K=a=>a.some(x=>k[x]);p.hit=Math.max(0,p.hit-dt);p.dcd-=dt;G.cd-=dt;G.m1-=dt;G.mp=Math.min(G.mmp,G.mp+4*dt);if(G.dn)return;
  const ax=K(c.r)-K(c.l),ay=K(c.d)-K(c.u),l=H(ax,ay)||1;p.ix=ax;p.iy=ay;if(K(c.h))dash();
  if(p.dash>0){p.dash-=dt;p.x+=p.dx*850*dt;p.y+=p.dy*850*dt;G.pt.push({x:p.x,y:p.y,vx:0,vy:0,l:.25,m:.25,c:E[S.el][3],r:12})}else{p.x+=ax/l*235*dt;p.y+=ay/l*235*dt}
  p.x=Math.max(22,Math.min(878,p.x));p.y=Math.max(22,Math.min(498,p.y));
  const tg=G.mode==='duel'?(G.isq?G.sv.p:G.q.p):near(p,1e9);
- if(!G.isq&&G.mon)G.aim=Math.atan2(G.my-p.y,G.mx-p.x);else if(tg)G.aim=Math.atan2(tg.y-p.y,tg.x-p.x);
- if((K(c.f)||(!G.isq&&G.hold))&&G.m1<=0&&!p.dash)m1()}
+ if(N&&NET.rm)G.aim=Math.atan2(NET.rm.y-p.y,NET.rm.x-p.x);else if(!G.isq&&G.mon)G.aim=Math.atan2(G.my-p.y,G.mx-p.x);else if(tg)G.aim=Math.atan2(tg.y-p.y,tg.x-p.x);
+ if((K(c.f)||(!G.isq&&G.hold||N&&NET.rh))&&G.m1<=0&&!p.dash)m1()}
 
 function update(dt){const p=G.p,k=S.keys,el=E[S.el],solo=G.mode==='solo';
  if(G.stop>0){G.stop-=dt;return}
  G.bt-=dt;G.red-=dt;G.ct-=dt;if(G.ct<=0)G.combo=0;
- pctl(dt,solo?C1s:C1);if(!solo)as2(()=>pctl(dt,C2));
+ pctl(dt,solo||NET.on?C1s:C1);if(!solo)as2(()=>pctl(dt,NET.on?C1s:C2));
  if(solo?G.dn:G.mode==='coop'?G.dn&&G.q.dn:G.dn||G.q.dn){G.winner=G.dn?'PLAYER 2':'PLAYER 1';finish()}
  for(const e of G.en){if(e.dead)continue;if(e.s0>0){e.s0-=dt;continue}e.fl=Math.max(0,e.fl-dt);
   if(e.fz>0){e.fz-=dt;continue}
@@ -203,7 +229,7 @@ function eb(e,a){G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:
 function orb(x,y,r,c,t,sp,n=10){ctx.save();ctx.translate(x,y);ctx.shadowBlur=22;ctx.shadowColor=c;ctx.rotate(t*sp);ctx.beginPath();
  for(let i=0;i<n*2;i++){const a=i*Math.PI/n,q=i%2?r+2:r+8;ctx[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}ctx.closePath();ctx.globalAlpha=.3;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.stroke();ctx.rotate(-t*sp);
  const g=ctx.createRadialGradient(-r*.3,-r*.3,1,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.3,c);g.addColorStop(1,'#1a0a14');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()}
-function draw(dt){const c=$('arena');if(!c)return;ctx=c.getContext('2d');const x=ctx,t=T0,pc=E[S.el][3],p=G.p;
+function draw(dt){const c=$('arena');if(!c)return;ctx=c.getContext('2d');const x=ctx,t=T0,pc=E[G.hel||S.el][3],p=G.p;
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.shadowBlur=0;x.fillStyle='rgba(7,10,16,.4)';x.fillRect(0,0,900,520);
  G.shake*=Math.pow(.02,dt);x.translate(R(-1,1)*G.shake,R(-1,1)*G.shake);
  x.strokeStyle='#131b2a';x.lineWidth=1;x.beginPath();for(let i=0;i<=900;i+=36){x.moveTo(i,0);x.lineTo(i,520)}for(let i=0;i<=520;i+=36){x.moveTo(0,i);x.lineTo(900,i)}x.stroke();
@@ -239,15 +265,15 @@ function draw(dt){const c=$('arena');if(!c)return;ctx=c.getContext('2d');const x
 
 let last=performance.now();
 function frame(now){const dt=Math.min(.035,(now-last)/1000);last=now;T0+=dt;
- if(S.page==='battle'&&G&&$('arena')){if(!G.over)update(dt);draw(dt);
-  $('wt').textContent=G.mode==='duel'?'DUEL':`WAVE ${G.w} / ${G.L===1/0?'∞':G.L}`;$('ht').textContent=`HP ${Math.ceil(G.hp)} / ${G.mhp}`;$('hf').style.width=G.hp/G.mhp*100+'%';
-  $('mt2').textContent=`MANA ${Math.ceil(G.mp)} / ${G.mmp}`;$('mf').style.width=G.mp/G.mmp*100+'%';$('am').textContent=G.en.length?G.en.length+' REMAINING':''}
+ if(S.page==='battle'&&G&&G.en&&$('arena')){if(!G.over&&NET.role!=='c')update(dt);draw(dt);const M=NET.role==='c'?G.q:G;
+  $('wt').textContent=G.mode==='duel'?'DUEL':`WAVE ${G.w} / ${G.L===1/0?'∞':G.L}`;$('ht').textContent=`HP ${Math.ceil(M.hp)} / ${M.mhp}`;$('hf').style.width=M.hp/M.mhp*100+'%';
+  $('mt2').textContent=`MANA ${Math.ceil(M.mp)} / ${M.mmp}`;$('mf').style.width=M.mp/M.mmp*100+'%';$('am').textContent=G.en.length?G.en.length+' REMAINING':''}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 app.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,n=t.dataset.n;
  if(['Easy','Normal','Hard','Endless'].includes(a))return start(a);
- if(a==='pick'||a==='menu')S.mm=0;if(['menu','diff','pick','battle'].includes(a))return page(a);
+ if(a==='pick'||a==='menu')S.mm=0;if(a==='menu')netStop();if(['menu','diff','pick','battle'].includes(a))return page(a);
  if(a==='store'){S.cat='Accessories';return page('store')}
  if(a==='soon')return toast('Online modes need a multiplayer server');
  if(a==='cat'){S.cat=n;return store()}
@@ -255,12 +281,16 @@ app.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)re
  if(a==='el2'){S.el2=n;return page('pick')}
  if(a==='coop'||a==='duel'){S.mm=a;return page('pick')}
  if(a==='go')return start(S.mm==='duel'?'Endless':'Normal',S.mm);
- if(a==='m1'){if(G.m1<=0)m1();return}if(a==='skill')return cast();if(a==='dash')return dash();
+ if(a==='online')return page('online');if(a==='host')return netHost(n);
+ if(a==='find'){NET.ft=0;return netFind(0)}
+ if(a==='join'){const c=(($('jc')||{}).value||'').trim().toUpperCase();return c.length<5?toast('Enter the 5-character code'):netJoin(c)}
+ if(a==='rematch')return startNet();
+ if(NET.role==='c'&&['m1','skill','dash'].includes(a)){if(a==='skill')ns({t:'c'});return}if(a==='m1'){if(G.m1<=0)m1();return}if(a==='skill')return cast();if(a==='dash')return dash();
  if(a==='buy'){const[nm,p]=n.split('|');if(has(nm))return toast('Already owned');if(S.coins<+p)return toast('Not enough ECoins');S.coins-=p;S.inv.push(nm);save();toast(nm+' purchased');return store()}
  if(a==='up'){const k=n==='damage'?'dl':'ml',l=S[k],p=(n==='damage'?100:150)*(l+1);if(l>=5)return toast('Max level');if(S.coins<p)return toast('Not enough ECoins');S.coins-=p;S[k]++;save();toast('Upgraded');return store()}
  if(a==='chest'){const[p,w,d]=CH[n];if(S[w]<p)return toast('Not enough '+w);S[w]-=p;const g=d[R(0,d.length)|0];if(S.un.includes(g))toast(g+' duplicate · +'+(w==='gems'?'5':'30')+' ECoins'),S.coins+=w==='gems'?5:30;else{S.un.push(g);toast('NEW ELEMENT · '+g+'!')}save();store()}});
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','/'].includes(k))e.preventDefault();S.keys[k]=true;if(e.repeat||!G)return;
- if(k===' ')cast();if(k==='.'&&G.mode!=='solo'&&S.page==='battle')as2(cast);if(k==='escape'&&S.page==='battle')page('menu')});
+ if(k===' ')NET.role==='c'?ns({t:'c'}):cast();if(k==='.'&&G.mode!=='solo'&&!NET.on&&S.page==='battle')as2(cast);if(k==='escape'&&S.page==='battle'){netStop();page('menu')}});
 document.addEventListener('keyup',e=>S.keys[e.key.toLowerCase()]=false);
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(h){e.preventDefault();S.keys[h.dataset.h]=true}});
 document.addEventListener('pointerup',()=>['arrowup','arrowdown','arrowleft','arrowright'].forEach(k=>S.keys[k]=false));
