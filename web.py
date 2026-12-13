@@ -182,7 +182,7 @@ function cast(){if(S.page!=='battle'||G.over||G.dn||G.pick)return;const[nm,cost,
  G.mp-=cost;G.cd=cd;G.shake=Math.max(G.shake,8);toast(nm+'!');sfx(180,.3,'sawtooth',.05,300);
  if(ty==='ball')proj(a,D,13,col,{aoe:110,burn:1,spd:520});
  else if(ty==='fan')for(let i=-2;i<=2;i++)proj(a+i*.2,D,9,col,{pierce:3,spd:620});
- else if(ty==='ice'){for(const e of G.en)if(H(e.x-p.x,e.y-p.y)<230+e.r)e.fz=2.2;ring(p.x,p.y,230,D,col,'slow');for(let i=0;i<12;i++)proj(i*.5236,Math.round(D*.6),8,col,{pierce:2,spd:540});G.rg.push({x:p.x,y:p.y,r:0,max:300,col:'#fff',t:.5})}
+ else if(ty==='ice'){for(const e of G.en)if(H(e.x-p.x,e.y-p.y)<230+e.r)e.fz=2.2;ring(p.x,p.y,230,D,col,'slow');for(let i=0;i<12;i++)proj(i*.5236,Math.round(D*.6),8,col,{pierce:2,spd:540});G.rg.push({x:p.x,y:p.y,r:0,max:300,col:'#fff',t:.45})}
  else if(ty==='nova'||ty==='heal')ring(p.x,p.y,175,D,col,ty==='heal'?'heal':'slow');
  else if(ty==='chain'){let c={x:p.x,y:p.y},ex=[];for(let i=0;i<7;i++){const t=near(c,420,ex);if(!t)break;ex.push(t);beam(c.x,c.y,t.x,t.y,col,3,0,1);hit(t,D,col);c=t}if(G.mode==='duel'){const t=tgt(G.isq|0);beam(p.x,p.y,t.p.x,t.p.y,col,3,0,1);dmgP(t,D,t.p.x,t.p.y,99)}}
  else if(ty==='beam')beam(p.x,p.y,p.x+Math.cos(a)*1000,p.y+Math.sin(a)*1000,col,22,D);
@@ -273,7 +273,7 @@ function update(dt){const p=G.p,k=S.keys,el=E[S.el],solo=G.mode==='solo';
   if(d<u.r+9){q.got=1;const f=()=>{if(q.k==='c')S.coins+=Math.round(2*(1+S.ml*.1)*G.u.cn);else if(q.k==='h')G.hp=Math.min(G.mhp,G.hp+12);else G.mp=Math.min(G.mmp,G.mp+28);sfx(900,.08,'sine',.03,400)};u===p?f():as2(f)}}
  G.pk=G.pk.filter(q=>!q.got);
  for(const q of G.pt){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.97;q.vy*=.97;q.l-=dt}G.pt=G.pt.filter(q=>q.l>0);
- for(const o of [...G.rg,...G.bm,...G.tx])o.l!==undefined?(o.l-=dt,o.y-=25*dt):o.t-=dt;for(const o of G.rg)o.r=o.max*(1-Math.max(0,o.t)/(o.max>800?.8:.45));
+ for(const o of [...G.rg,...G.bm,...G.tx])o.l!==undefined?(o.l-=dt,o.y-=25*dt):o.t-=dt;for(const o of G.rg)o.r=Math.max(0,o.max*(1-Math.max(0,o.t)/(o.max>800?.8:.45)));
  G.rg=G.rg.filter(o=>o.t>0);G.bm=G.bm.filter(o=>o.t>0);G.tx=G.tx.filter(o=>o.l>0);
  for(const o of [...G.lt]){o.t-=dt;if(o.t<=0){G.lt=G.lt.filter(x=>x!==o);if(!G.over||!o.x)o.f()}}}
 function eb(e,a){G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:6,dm:Math.round(e.dm*.8)})}
